@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio & Summary Studio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-body: #f4f6fa;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary: #818cf8;
+            --primary-dark: #6366f1;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+        .sidebar {
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            width: 320px;
+            padding: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; position: static; }
+        }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo-icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin: 1.25rem 0 0.75rem 0;
+        }
+        .form-control, .form-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+        }
+        textarea.form-control {
+            resize: vertical;
+        }
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 0.5rem 1rem;
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            background: var(--bg-body);
+        }
+        .badge-count {
+            background: var(--bg-body);
+            border-radius: 20px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .main-content {
+            padding: 1.5rem 2rem;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+        }
+        .summary-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .advanced-settings {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-body);
+            border-radius: 16px;
+            display: none;
+        }
+        .advanced-settings.show {
+            display: block;
+        }
+        .toggle-advanced {
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 0.8rem;
+        }
+        hr {
+            border-color: var(--border-color);
+            margin: 1rem 0;
+        }
+        .word-char {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- SIDEBAR -->
+        <div class="col-auto sidebar">
+            <div class="sidebar-header">
+                <i class="bi bi-mic-fill logo-icon"></i>
+                <span class="logo-text">Audio & Summary Studio</span>
+            </div>
+            <div class="form-check form-switch d-flex justify-content-between align-items-center mb-3">
+                <label class="form-check-label small fw-semibold" for="themeToggle">Dark Mode</label>
+                <input class="form-check-input" type="checkbox" id="themeToggle">
+            </div>
+
+            <!-- Text Input -->
+            <div class="section-title">Text Input</div>
+            <textarea id="inputText" class="form-control" rows="5" placeholder="Paste or type your text here..."></textarea>
+            <div class="word-char">
+                <span id="wordCount">0</span> words &nbsp;|&nbsp;
+                <span id="charCount">0</span> characters
+            </div>
+
+            <!-- Voice & Speech Controls -->
+            <div class="section-title mt-3">Voice & Speech</div>
+            <div class="mb-2">
+                <label class="small fw-medium">Model</label>
+                <select id="ttsModel" class="form-select form-select-sm">
+                    <option value="standard">Standard</option>
+                    <option value="neural">Neural HD</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="small fw-medium">Language</label>
+                <select id="ttsLang" class="form-select form-select-sm">
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="it">Italian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh-cn">Chinese</option>
+                    <option value="ar">Arabic</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="small fw-medium">Playback Speed: <span id="speedValue">1.0</span>x (up to 3x)</label>
+                <input type="range" id="speedSlider" class="form-range" min="0.5" max="3.0" step="0.1" value="1.0">
+            </div>
+            <!-- Advanced Settings -->
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="small fw-medium">Advanced Settings</span>
+                <i class="bi bi-chevron-down toggle-advanced" id="advancedToggle"></i>
+            </div>
+            <div id="advancedSettings" class="advanced-settings">
+                <div class="mb-2">
+                    <label class="small">Pitch</label>
+                    <input type="range" id="pitchSlider" class="form-range" min="0.5" max="2.0" step="0.1" value="1.0">
+                </div>
+                <div class="mb-2">
+                    <label class="small">Volume</label>
+                    <input type="range" id="volumeSlider" class="form-range" min="0" max="1" step="0.05" value="0.9">
+                </div>
+            </div>
+
+            <!-- Summarization -->
+            <div class="section-title mt-3">Summarization</div>
+            <div class="mb-2">
+                <label class="small fw-medium">Length</label>
+                <div class="d-flex gap-2 mt-1">
+                    <div class="form-check"><input class="form-check-input" type="radio" name="summaryLength" value="short"> <label class="form-check-label small">Short</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="summaryLength" value="medium" checked> <label class="form-check-label small">Medium</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="summaryLength" value="detailed"> <label class="form-check-label small">Detailed</label></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="small fw-medium">Format</label>
+                <select id="summaryFormat" class="form-select form-select-sm">
+                    <option value="paragraph">Paragraph</option>
+                    <option value="bullet_points">Bullet Points</option>
+                    <option value="key_takeaways">Key Takeaways</option>
+                </select>
+            </div>
+            <button id="summarizeBtn" class="btn btn-primary w-100 mb-3"><i class="bi bi-magic me-1"></i> Generate Summary</button>
+        </div>
+
+        <!-- MAIN AREA -->
+        <div class="col main-content">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-semibold mb-0">Audio & Summary Studio</h2>
+                <button id="clearChatBtn" class="btn btn-sm btn-outline"><i class="bi bi-trash3 me-1"></i> Clear Chat</button>
+            </div>
+            <!-- Summary output card -->
+            <div class="summary-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-semibold"><i class="bi bi-robot me-2"></i>Assistant</h6>
+                    <span class="badge-count" id="summaryMeta"></span>
+                </div>
+                <div id="summaryOutput" class="summary-text">
+                    Welcome! Paste text, adjust voice settings, generate speech or summaries.
+                </div>
+                <div class="action-buttons">
+                    <button id="generateOriginalBtn" class="btn btn-primary"><i class="bi bi-file-text me-1"></i> Original Text</button>
+                    <button id="generateSummaryBtn" class="btn btn-primary"><i class="bi bi-mic me-1"></i> Summary</button>
+                    <button id="stopAudioBtn" class="btn btn-outline"><i class="bi bi-stop-circle me-1"></i> Stop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="voiceStatus" class="voice-status" style="display: none;">Listening...</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // DOM elements
+    const inputText = document.getElementById('inputText');
+    const wordSpan = document.getElementById('wordCount');
+    const charSpan = document.getElementById('charCount');
+    const summarizeBtn = document.getElementById('summarizeBtn');
+    const generateOriginalBtn = document.getElementById('generateOriginalBtn');
+    const generateSummaryBtn = document.getElementById('generateSummaryBtn');
+    const stopAudioBtn = document.getElementById('stopAudioBtn');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedValue = document.getElementById('speedValue');
+    const themeToggle = document.getElementById('themeToggle');
+    const summaryOutput = document.getElementById('summaryOutput');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const advancedToggle = document.getElementById('advancedToggle');
+    const advancedSettings = document.getElementById('advancedSettings');
+    const pitchSlider = document.getElementById('pitchSlider');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const summaryMeta = document.getElementById('summaryMeta');
+
+    let currentAudio = null;
+    let currentAudioUrl = null;
+
+    // Theme
+    function setTheme(isDark) {
+        if (isDark) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        themeToggle.checked = true;
+        setTheme(true);
+    }
+    themeToggle.addEventListener('change', (e) => setTheme(e.target.checked));
+
+    // Word/char counter
+    function updateCounts() {
+        const text = inputText.value;
+        const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+        const chars = text.length;
+        wordSpan.innerText = words;
+        charSpan.innerText = chars;
+    }
+    inputText.addEventListener('input', updateCounts);
+    updateCounts();
+
+    // Speed slider
+    speedSlider.addEventListener('input', () => {
+        speedValue.innerText = parseFloat(speedSlider.value).toFixed(1);
+        if (currentAudio && !currentAudio.paused) {
+            currentAudio.playbackRate = parseFloat(speedSlider.value);
+        }
+    });
+
+    // Advanced toggle
+    advancedToggle.addEventListener('click', () => {
+        advancedSettings.classList.toggle('show');
+        advancedToggle.classList.toggle('bi-chevron-down');
+        advancedToggle.classList.toggle('bi-chevron-up');
+    });
+
+    // Audio controls
+    function stopCurrentAudio() {
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+    }
+
+    function playAudio(url) {
+        stopCurrentAudio();
+        const audio = new Audio(url);
+        audio.playbackRate = parseFloat(speedSlider.value);
+        if (volumeSlider) audio.volume = parseFloat(volumeSlider.value);
+        audio.play();
+        currentAudio = audio;
+        audio.onended = () => { if (currentAudio === audio) currentAudio = null; };
+        audio.onerror = () => { if (currentAudio === audio) currentAudio = null; };
+    }
+
+    stopAudioBtn.addEventListener('click', () => {
+        stopCurrentAudio();
+        addSystemMessage('⏹️ Audio playback stopped.', true);
+    });
+
+    function addSystemMessage(content, isHtml = false) {
+        summaryOutput.innerHTML = isHtml ? content : escapeHtml(content);
+        const now = new Date();
+        summaryMeta.innerText = `Generated ${now.toLocaleTimeString()}`;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Summarization
+    summarizeBtn.addEventListener('click', async () => {
+        const text = inputText.value.trim();
+        if (!text) {
+            addSystemMessage('Please enter some text to summarize.');
+            return;
+        }
+        const length = document.querySelector('input[name="summaryLength"]:checked').value;
+        const format = document.getElementById('summaryFormat').value;
+        summaryOutput.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Generating summary...';
+        try {
+            const res = await fetch('/summarize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, length, format })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            let display = data.summary;
+            if (format === 'bullet_points') display = display.replace(/\n/g, '<br>');
+            else if (format === 'key_takeaways') display = display.replace(/\n/g, '<br>');
+            addSystemMessage(display, true);
+        } catch (err) {
+            addSystemMessage(`Summarization failed: ${err.message}`);
+        }
+    });
+
+    // Generate speech from original text
+    async function generateSpeech(text, sourceName) {
+        if (!text || text.trim() === '') {
+            addSystemMessage(`No text to speak. Please enter ${sourceName === 'original' ? 'text in the input area' : 'generate a summary first'}.`);
+            return false;
+        }
+        const model = document.getElementById('ttsModel').value;
+        const lang = document.getElementById('ttsLang').value;
+        const speed = parseFloat(speedSlider.value);
+        const btn = sourceName === 'original' ? generateOriginalBtn : generateSummaryBtn;
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating...';
+        try {
+            const res = await fetch('/generate-speech', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text.trim(), model, lang, speed })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            currentAudioUrl = data.audio_url;
+            playAudio(currentAudioUrl);
+            addSystemMessage(`✅ Audio generated from ${sourceName === 'original' ? 'original text' : 'summary'}. <a href="${currentAudioUrl}" target="_blank">Click to play</a> | <a href="/download-audio" download>Download MP3</a>`, true);
+            return true;
+        } catch (err) {
+            addSystemMessage(`Speech generation failed: ${err.message}`);
+            return false;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    generateOriginalBtn.addEventListener('click', () => {
+        const text = inputText.value;
+        generateSpeech(text, 'original');
+    });
+
+    generateSummaryBtn.addEventListener('click', () => {
+        let text = summaryOutput.innerText;
+        // Exclude the welcome message and metadata
+        if (text === 'Welcome! Paste text, adjust voice settings, generate speech or summaries.' || text.includes('Generating summary')) {
+            addSystemMessage('Please generate a summary first.');
+            return;
+        }
+        // Remove any HTML tags for clean text
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = text;
+        text = tempDiv.textContent || tempDiv.innerText || '';
+        generateSpeech(text, 'summary');
+    });
+
+    // Clear chat
+    clearChatBtn.addEventListener('click', () => {
+        summaryOutput.innerHTML = 'Welcome! Paste text, adjust voice settings, generate speech or summaries.';
+        summaryMeta.innerText = '';
+        inputText.value = '';
+        updateCounts();
+    });
+</script>
+</body>
+</html>

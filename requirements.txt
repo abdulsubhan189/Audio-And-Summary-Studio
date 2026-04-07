@@ -1,0 +1,6 @@
+flask
+gtts
+pyttsx3
+transformers
+torch
+sentencepiece
